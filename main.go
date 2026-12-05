@@ -11,8 +11,6 @@ type jObj struct {
 	i any
 }
 
-var v any
-
 // data
 const (
 	jsonStr    = `"200 OK!"`
