@@ -35,13 +35,6 @@ func main() {
 	if err := json.Unmarshal([]byte(jsonObj), &v); err != nil {
 		fmt.Printf("failed to read response body %v", err)
 	}
-	//fmt.Println("type: " + determineJsonType(v))
-	//fmt.Println("interface", printInterface(v))
-	//fmt.Println("find", findPropertyInObjectByPattern(searchInObject, v))
-	//fmt.Println("search0", createPatternSearchSequence(searchInObject))
-	//fmt.Println("search1", createPatternSearchSequence(searchInObject1))
-	//fmt.Println("search2", createPatternSearchSequence(searchInObject2))
-	//fmt.Println("search3", createPatternSearchSequence(searchInObject3))
 	fmt.Println("objF", searchInObjectBySearchString(searchInObject, v))
 	fmt.Println("objF1", searchInObjectBySearchString(searchInObject1, v))
 	fmt.Println("objF2", searchInObjectBySearchString(searchInObject2, v))
@@ -52,8 +45,6 @@ func searchInObjectBySearchString(pattern string, obj any) any {
 	jObj := jObj{i: obj}
 	for _, s := range createPatternSearchSequence(pattern) {
 		jObj.i = findPropertyInObjectByPattern(s, jObj.i)
-		fmt.Println("v", jObj.i)
-		fmt.Println("s", s)
 	}
 	return jObj.i
 }
@@ -72,18 +63,14 @@ func createPatternSearchSequence(pattern string) []string {
 }
 
 func findPropertyInObjectByPattern(search string, obj any) any {
-	fmt.Println("search and type", search, determineJsonType(obj), obj)
 	switch determineJsonType(obj) {
 	case "array":
-		fmt.Println("arr", determineJsonType(obj))
 		splitted := strings.Split(search, "")
 		num, _ := strconv.Atoi(splitted[len(search)-2])
 		newObj := obj.([]interface{})
 		return newObj[num]
 	case "object":
-		//fmt.Println("obj", determineJsonType(obj))
 		newObj := obj.(map[string]interface{})
-		fmt.Println("newObj", newObj[search])
 		return newObj[search]
 	case "string":
 		return obj
@@ -91,20 +78,7 @@ func findPropertyInObjectByPattern(search string, obj any) any {
 	return obj
 }
 
-func printInterface(obj interface{}) map[string]interface{} {
-	if obj != nil {
-		amppy := obj.(map[string]interface{})
-		for a, b := range amppy {
-			fmt.Printf("interface key: %v\n", a)
-			fmt.Printf("interface value: %v", b)
-		}
-		return obj.(map[string]interface{})
-	}
-	return make(map[string]interface{})
-}
-
 func determineJsonType(v interface{}) string {
-	fmt.Printf("vtype %T\n", v)
 	switch v.(type) {
 	case map[string]interface{}:
 		return "object"
