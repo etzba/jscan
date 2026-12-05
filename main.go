@@ -20,12 +20,15 @@ const (
 
 // search patterns
 const (
-	getStr          = "data"
+	getStr          = ""
 	searchInObject  = "data.age"
 	searchInObject1 = "data.tags[2]"
 	searchInObject2 = "data.properties[0].type"
 	searchInObject3 = "data.properties[0].cost"
-	searchInArray   = "data[2]"
+	searchInObject4 = "data.properties[1]"
+	searchInArray1  = "[2]"
+	searchInArray2  = "[0]"
+	searchInArray3  = "[5]"
 )
 
 func main() {
@@ -33,14 +36,31 @@ func main() {
 	if err := json.Unmarshal([]byte(jsonObj), &v); err != nil {
 		fmt.Printf("failed to read response body %v", err)
 	}
-	fmt.Println("objF", searchInObjectBySearchString(searchInObject, v))
-	fmt.Println("objF1", searchInObjectBySearchString(searchInObject1, v))
-	fmt.Println("objF2", searchInObjectBySearchString(searchInObject2, v))
-	fmt.Println("objF3", searchInObjectBySearchString(searchInObject3, v))
+	fmt.Println("search in object 0: ", searchInObjectBySearchString(searchInObject, v))
+	fmt.Println("search in object 1: ", searchInObjectBySearchString(searchInObject1, v))
+	fmt.Println("search in object 2: ", searchInObjectBySearchString(searchInObject2, v))
+	fmt.Println("search in object 3: ", searchInObjectBySearchString(searchInObject3, v))
+	fmt.Println("search in object 4: ", searchInObjectBySearchString(searchInObject4, v))
+
+	if err := json.Unmarshal([]byte(jsonIntArr), &v); err != nil {
+		fmt.Printf("failed to read response body %v", err)
+	}
+	fmt.Println("search in array 1: ", searchInObjectBySearchString(searchInArray1, v))
+	fmt.Println("search in array 2: ", searchInObjectBySearchString(searchInArray2, v))
+	fmt.Println("search in array 3: ", searchInObjectBySearchString(searchInArray3, v))
+
+	if err := json.Unmarshal([]byte(jsonStr), &v); err != nil {
+		fmt.Printf("failed to read response body %v", err)
+	}
+	fmt.Println("get string: ", searchInObjectBySearchString(getStr, v))
 }
 
 func searchInObjectBySearchString(pattern string, obj any) any {
 	jObj := jObj{i: obj}
+	if pattern == "" {
+		jObj.i = findPropertyInObjectByPattern("", jObj.i)
+		return jObj.i
+	}
 	for _, s := range createPatternSearchSequence(pattern) {
 		jObj.i = findPropertyInObjectByPattern(s, jObj.i)
 	}
@@ -52,7 +72,12 @@ func createPatternSearchSequence(pattern string) []string {
 	for _, s := range strings.Split(pattern, ".") {
 		if strings.Contains(s, "[") {
 			slice := strings.Split(s, "")
-			patterns = append(patterns, strings.Join(slice[0:len(s)-3], ""))
+			if !strings.HasPrefix(s, "[") {
+				patterns = append(patterns, strings.Join(slice[0:len(s)-3], ""))
+				patterns = append(patterns, strings.Join(slice[len(s)-3:len(s)], ""))
+			} else {
+				patterns = append(patterns, s)
+			}
 		} else {
 			patterns = append(patterns, s)
 		}
